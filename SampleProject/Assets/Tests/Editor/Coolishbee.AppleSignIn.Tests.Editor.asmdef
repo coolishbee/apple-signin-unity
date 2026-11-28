@@ -1,0 +1,13 @@
+{
+  "name": "Coolishbee.AppleSignIn.Tests.Editor",
+  "references": [
+    "Coolishbee.AppleSignIn",
+    "Coolishbee.AppleSignIn.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}
