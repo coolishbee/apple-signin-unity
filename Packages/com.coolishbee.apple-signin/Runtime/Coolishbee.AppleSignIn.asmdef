@@ -1,0 +1,7 @@
+{
+  "name": "Coolishbee.AppleSignIn",
+  "references": [
+    "AppleAuth"
+  ],
+  "includePlatforms": []
+}

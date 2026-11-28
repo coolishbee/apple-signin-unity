@@ -1,0 +1,4 @@
+{
+  "name": "Coolishbee.AppleSignIn.Sample",
+  "references": ["Coolishbee.AppleSignIn", "Unity.ugui"]
+}

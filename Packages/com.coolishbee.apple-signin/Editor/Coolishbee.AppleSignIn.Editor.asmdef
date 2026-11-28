@@ -1,0 +1,10 @@
+{
+  "name": "Coolishbee.AppleSignIn.Editor",
+  "references": [
+    "Coolishbee.AppleSignIn",
+    "AppleAuth.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

@@ -1,0 +1,2 @@
+-keep class com.coolishbee.applesignin.AppleSignInBridge { public *; }
+-keep class com.coolishbee.applesignin.AppleSignInCallbackActivity { *; }
