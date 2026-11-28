@@ -22,7 +22,6 @@ namespace Coolishbee.AppleSignIn.Impl
         private readonly string _clientId, _redirectUri;
         private readonly TimeSpan _timeout;
         private TaskCompletionSource<AppleSignInResult> _pending;
-        private string _requestId;
 
         internal AppleSignInImplEditor(AppleSignInConfiguration configuration)
         {
@@ -40,13 +39,10 @@ namespace Coolishbee.AppleSignIn.Impl
         public async Task<AppleSignInResult> SignInAsync(CancellationToken cancellationToken)
         {
             if (_pending != null)
-            {
-                UnityEngine.Debug.LogWarning($"Sign-in already in progress (request={_requestId}).");
                 return AppleSignInResult.Failure(AppleSignInErrorCode.AlreadyInProgress,
                     "Apple sign-in is already in progress.");
-            }
 
-            var id = _requestId = Guid.NewGuid().ToString("N");
+            var id = Guid.NewGuid().ToString("N");
             var listener = new HttpListener();
             int port;
             try
@@ -59,7 +55,6 @@ namespace Coolishbee.AppleSignIn.Impl
             {
                 UnityEngine.Debug.LogError($"Could not start the loopback listener (request={id}): {e}");
                 listener.Close();
-                _requestId = null;
                 return AppleSignInResult.Failure(AppleSignInErrorCode.InternalError,
                     "Could not start the local callback listener.");
             }
@@ -68,16 +63,9 @@ namespace Coolishbee.AppleSignIn.Impl
             var nonce = AppleSignInToken.CreateNonce();
             var pending = _pending =
                 new TaskCompletionSource<AppleSignInResult>(TaskCreationOptions.RunContinuationsAsynchronously);
-            UnityEngine.Debug.Log($"Sign-in started (request={id}, applicationId={Application.identifier}, " +
-                                 $"callback=http://127.0.0.1:{port}{CallbackPath}).");
             using (var timeout = new CancellationTokenSource(_timeout))
-            using (timeout.Token.Register(() =>
-                   {
-                       if (pending.TrySetResult(AppleSignInResult.Failure(AppleSignInErrorCode.Timeout,
-                               "Apple sign-in timed out.")))
-                           UnityEngine.Debug.LogWarning(
-                               $"Sign-in timed out (request={id}, timeout={_timeout.TotalSeconds}s).");
-                   }))
+            using (timeout.Token.Register(() => pending.TrySetResult(
+                       AppleSignInResult.Failure(AppleSignInErrorCode.Timeout, "Apple sign-in timed out."))))
             using (cancellationToken.Register(() => pending.TrySetCanceled(cancellationToken)))
             {
                 try
@@ -87,7 +75,6 @@ namespace Coolishbee.AppleSignIn.Impl
                     {
                         _ = ReceiveAsync(listener, id, state, nonce, _clientId, pending);
                         Application.OpenURL(LoginPageUrl(state, nonce));
-                        UnityEngine.Debug.Log($"Opened the system browser (request={id}).");
                     }
                 }
                 catch (Exception e)
@@ -103,14 +90,8 @@ namespace Coolishbee.AppleSignIn.Impl
                 }
                 finally
                 {
-                    if (_pending == pending)
-                    {
-                        _pending = null;
-                        _requestId = null;
-                    }
-
+                    if (_pending == pending) _pending = null;
                     listener.Close();
-                    UnityEngine.Debug.Log($"Loopback listener closed (request={id}).");
                 }
             }
         }
@@ -146,8 +127,6 @@ namespace Coolishbee.AppleSignIn.Impl
 
                     if (request.HttpMethod != "GET" || request.Url.AbsolutePath != CallbackPath)
                     {
-                        UnityEngine.Debug.Log(
-                            $"Ignored request (request={id}, method={request.HttpMethod}, path={request.Url.AbsolutePath}).");
                         Reply(context, 404, "Not found");
                         continue;
                     }
@@ -157,7 +136,6 @@ namespace Coolishbee.AppleSignIn.Impl
                     {
                         if (query.GetValues(key)?.Length > 1)
                         {
-                            UnityEngine.Debug.LogError($"Callback rejected: duplicate '{key}' parameter (request={id}).");
                             Reply(context, 400, ResultPage(false));
                             pending.TrySetResult(AppleSignInResult.Failure(AppleSignInErrorCode.InvalidResponse,
                                 "Duplicate callback parameter."));
@@ -186,9 +164,7 @@ namespace Coolishbee.AppleSignIn.Impl
 
         private void Cancel()
         {
-            if (_pending == null) return;
-            UnityEngine.Debug.LogWarning($"Shutting down with sign-in in progress; completing as canceled (request={_requestId}).");
-            _pending.TrySetResult(AppleSignInResult.Canceled());
+            _pending?.TrySetResult(AppleSignInResult.Canceled());
         }
 
         // Convention: the login page is the RedirectUri's sibling path, e.g. .../apple-auth-redirect -> .../apple-auth-login.

@@ -2,7 +2,7 @@
   "name": "com.coolishbee.apple-signin",
   "version": "0.1.0",
   "displayName": "Apple Sign-In for Unity",
-  "description": "Sign in with Apple for Unity using AppleAuth and External Dependency Manager.",
+  "description": "Sign in with Apple for Unity using AppleAuth and Unity External Dependency Manager.",
   "unity": "2022.3",
   "repository": {
     "type": "git",
@@ -16,12 +16,12 @@
   "dependencies": {
     "com.unity.test-framework": "2.0.1-exp.2",
     "com.lupidan.apple-signin-unity": "1.5.0",
-    "com.google.external-dependency-manager": "1.2.190"
+    "com.unity.external-dependency-manager": "2.1.1"
   },
   "samples": [
     {
       "displayName": "SignIn Sample",
-      "description": "A sign-in and result display sample using uGUI and legacy Text. Requires the Unity uGUI package.",
+      "description": "A sign-in and result display sample using uGUI and legacy Text components. Requires the Unity uGUI package.",
       "path": "Samples~/SignInSample"
     }
   ]

@@ -22,8 +22,8 @@ namespace Coolishbee.AppleSignIn.Samples
             _platformText.text = "Platform: " + Application.platform;
             var configured = HasConfiguration();
             _signInButton.interactable = configured;
-            Show(configured ? "Ready" : "Configuration required", configured ? "Sign in with your Apple Account." :
-                "Set Client Id and HTTPS Redirect Uri in the Inspector, then restart.", false);
+            Show(configured ? "Ready" : "Configuration required", configured ? "Sign in with your Apple account." :
+                "Set Client Id and HTTPS Redirect Uri in the Inspector, then run again.", false);
         }
 
         private bool HasConfiguration()
@@ -41,7 +41,7 @@ namespace Coolishbee.AppleSignIn.Samples
             if (_attempt != null || _lifetime == null) return;
             var attempt = _attempt = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
             _signInButton.interactable = false;
-            Show("Signing in", "Sign in on the authorization screen, then return to the game.", false);
+            Show("Signing in...", "Complete sign-in, then return to the game.", false);
             try
             {
                 if (AppleSignIn.Configuration == null)
