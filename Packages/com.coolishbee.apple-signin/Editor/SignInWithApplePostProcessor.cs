@@ -39,7 +39,7 @@ namespace Coolishbee.AppleSignIn.Editor
         }
 
         // Reuse the entitlements file another plugin already set; otherwise create one at the Xcode project root,
-        // as Unity's AddCapability example does (same default as the Percent Deeplink package).
+        // as Unity's AddCapability example does.
         // The path stays relative to the Xcode project root because ProjectCapabilityManager writes it into CODE_SIGN_ENTITLEMENTS as is.
         private string GetEntitlementsPath(string mainTargetGuid)
         {

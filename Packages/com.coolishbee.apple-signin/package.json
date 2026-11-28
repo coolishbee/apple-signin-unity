@@ -14,7 +14,6 @@
     "authentication"
   ],
   "dependencies": {
-    "com.unity.test-framework": "2.0.1-exp.2",
     "com.lupidan.apple-signin-unity": "1.5.0",
     "com.unity.external-dependency-manager": "2.1.1"
   },
@@ -24,5 +23,7 @@
       "description": "A sign-in and result display sample using uGUI and legacy Text components. Requires the Unity uGUI package.",
       "path": "Samples~/SignInSample"
     }
-  ]
+  ],
+  "license": "MIT",
+  "documentationUrl": "https://github.com/coolishbee/apple-signin-unity/blob/main/Packages/com.coolishbee.apple-signin/README.md"
 }

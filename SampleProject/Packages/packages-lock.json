@@ -1,21 +1,20 @@
 {
   "dependencies": {
+    "com.coolishbee.apple-signin": {
+      "version": "file:../../Packages/com.coolishbee.apple-signin",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.lupidan.apple-signin-unity": "1.5.0",
+        "com.unity.external-dependency-manager": "2.1.1"
+      }
+    },
     "com.lupidan.apple-signin-unity": {
       "version": "1.5.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://package.openupm.com"
-    },
-    "com.coolishbee.apple-signin": {
-      "version": "file:../../Packages/com.coolishbee.apple-signin",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {
-        "com.unity.test-framework": "2.0.1-exp.2",
-        "com.lupidan.apple-signin-unity": "1.5.0",
-        "com.unity.external-dependency-manager": "2.1.1"
-      }
     },
     "com.unity.ext.nunit": {
       "version": "2.0.5",

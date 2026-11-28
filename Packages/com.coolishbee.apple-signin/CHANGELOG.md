@@ -2,6 +2,13 @@
 
 ## 0.2.0
 
+- Publish as `com.coolishbee.apple-signin` under the MIT license.
+- Rename C# namespaces and assemblies to `Coolishbee.AppleSignIn` and the Android
+  Java package to `com.coolishbee.applesignin`; update consuming code accordingly.
+- Provide English documentation, comments, and sample UI.
+- Add package validation, semantic version tags, and OpenUPM release automation.
+- Keep test framework dependencies in the sample project only.
+
 - Add `AppleSignInConfiguration.UseNonce` (default `true`). When `false`, iOS, Android, and Editor/desktop requests omit the nonce and the token nonce check is skipped.
 
 ## 0.1.0

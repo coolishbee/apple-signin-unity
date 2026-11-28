@@ -88,7 +88,7 @@ The sample project already contains the example; do not import a second copy.
 Run the EditMode suite using Unity Test Runner or, with the project closed:
 
 ```sh
-unity test SampleProject --mode EditMode --output /tmp/apple-signin-editmode.xml
+unity test ./SampleProject --mode EditMode --output /tmp/apple-signin-editmode.xml
 ```
 
 The package and sample-project copies of the example must stay synchronized.
@@ -96,3 +96,120 @@ The package and sample-project copies of the example must stay synchronized.
 ## License
 
 [MIT](LICENSE). AppleAuth and Unity External Dependency Manager retain their own licenses.
+
+## Redirect-server contract (version 1)
+
+The redirect server is not included. Browser sign-in requires your HTTPS server
+and an Apple Services ID with the server domain and return URL registered.
+
+### Android authorization and return
+
+The client opens Apple's authorization endpoint with `client_id`, HTTPS
+`redirect_uri`, `response_type=code id_token`, `response_mode=form_post`, `state`,
+and, by default, `nonce`. No name or email scope is requested.
+
+The state is UTF-8 JSON encoded as unpadded Base64URL:
+
+```json
+{"version":1,"applicationId":"com.example.game","random":"a fresh 32-character GUID"}
+```
+
+`applicationId` is `Application.identifier`, matching the installed Android
+package name. The client keeps the entire encoded state for exact comparison.
+The nonce is a separate cryptographically random value; it is sent to Apple and
+compared against the token claim without SHA-256 transformation.
+
+The server must:
+
+1. Validate the state size, format, version, and application ID against an allowlist.
+2. Preserve the original state on both success and error responses.
+3. Return a `303` redirect with this Location:
+
+   ```text
+   intent://callback?<query>#Intent;package={applicationId};scheme=signinwithapple;end
+   ```
+
+4. Include each available `state`, `id_token`, `code`, and `error` query field
+   once, using standard URI encoding. The `user` field is unnecessary.
+5. Set `Cache-Control: no-store`. Never log tokens, authorization codes, or callback URLs.
+6. If supporting legacy GUID-only states, keep their existing route separate
+   from the version 1 protocol.
+
+Do not redirect malformed or missing state to an arbitrary app. End with a server
+error; the client will cancel on return or time out. The Android manifest registers
+`signinwithapple://callback`; the intent's `package` selects the intended app.
+
+### Editor and desktop login page
+
+The state additionally contains the temporary loopback listener port:
+
+```json
+{"version":1,"applicationId":"com.example.game","random":"a fresh 32-character GUID","port":51234}
+```
+
+The client opens a sibling `apple-auth-login` page beside `RedirectUri`:
+
+```text
+GET https://example.com/apple-auth-login?client_id=...&state=...&nonce=...
+```
+
+The server must:
+
+1. Validate state as above and require a port between 1024 and 65535.
+2. Serve HTML with `Cache-Control: no-store`, escaping all injected HTML/JavaScript values.
+3. Load Apple's JavaScript SDK and start authorization from a user gesture to avoid
+   popup blocking:
+
+   ```html
+   <script src="https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js"></script>
+   ```
+
+   ```javascript
+   AppleID.auth.init({
+     clientId,
+     scope: '',
+     redirectURI,
+     state,
+     nonce,
+     usePopup: true
+   });
+   AppleID.auth.signIn();
+   ```
+
+4. On success, forward the authorization `state`, `id_token`, and `code`; on failure,
+   forward the original `state` and `error`, such as `user_cancelled_authorize` or
+   `popup_closed_by_user`. Navigate to `http://127.0.0.1:{port}/callback` with the
+   same query encoding rules used for Android.
+
+The client accepts only loopback `GET /callback` requests, replies with a completion
+page, and closes the listener. Closing the entire browser tab or browser cannot
+be detected and therefore waits for the timeout. Stopping Editor Play Mode or
+reloading scripts completes a pending request as canceled.
+
+### Optional nonce
+
+`AppleSignInConfiguration.UseNonce` defaults to `true`. Set it to `false` only
+when integrating with a server that rejects identity tokens containing a nonce.
+When disabled, all platforms omit the nonce, browser URLs omit its parameter,
+and token parsing skips nonce validation. The login page must also omit `nonce`
+from `AppleID.auth.init` when the query has no nonce.
+
+### Verification and request lifetime
+
+The client checks the callback URI, state, nonce, and token `sub`/`aud` fields.
+Your game server must verify the JWT signature, issuer, audience, and expiration
+before establishing an authenticated session. Client parsing alone is insufficient.
+Loopback query URLs may reach browser history, and another local process may
+race for the port. Custom schemes are shared across apps; browsers that ignore
+an intent's package restriction may offer another app as a handler.
+
+Requests live only in memory and are not restored after process termination.
+On Android, returning after leaving the app without a result cancels after a
+500 ms grace period, including returns through the home screen. Late callbacks
+for completed requests are ignored. Canceling or timing out does not forcibly
+close the browser. On iOS, canceling the wait does not allow another request
+until the outstanding native authorization finishes.
+
+Test actual account sign-in, callback errors and duplicates, back/home navigation,
+browser fallback, and process termination on devices with your server. Synthetic
+callbacks and EditMode tests do not verify real Apple authentication.

@@ -1,0 +1,16 @@
+# Configuration for submission to the OpenUPM registry repository. This file alone does not register the package.
+name: com.coolishbee.apple-signin
+displayName: Apple Sign-In for Unity
+description: Sign in with Apple for Unity on iOS, Android, Editor, and desktop.
+repoUrl: https://github.com/coolishbee/apple-signin-unity
+licenseSpdxId: MIT
+licenseName: MIT License
+topics:
+  - utilities
+gitTagPrefix: v
+gitTagIgnore: ''
+minVersion: 0.2.0
+trackingMode: git
+image: ''
+readme: main:Packages/com.coolishbee.apple-signin/README.md
+hunter: coolishbee

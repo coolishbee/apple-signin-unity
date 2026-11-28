@@ -55,3 +55,8 @@ crashlytics-build.properties
 ### macOS ###
 .DS_Store
 ._*
+
+# Python validation caches and package archives
+__pycache__/
+*.pyc
+*.tgz

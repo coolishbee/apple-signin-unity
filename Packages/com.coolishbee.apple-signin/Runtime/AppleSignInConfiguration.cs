@@ -5,7 +5,6 @@ namespace Coolishbee.AppleSignIn
     public sealed class AppleSignInConfiguration
     {
         // Services ID from Apple Developer (e.g. com.example.game.service), not the app's bundle ID.
-        // Use the Apple Developer Services ID, not the app bundle ID.
         public string ClientId { get; set; }
         public string RedirectUri { get; set; }
         public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(180);
